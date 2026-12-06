@@ -1,0 +1,17 @@
+{
+  "name": "leetcode-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LeetCode-style backend microservices: Vitest + Supertest tests/coverage, k6 load testing, Clinic.js profiling, and CI.",
+  "scripts": {
+    "test": "npm --prefix ProblemService test && npm --prefix SubmissionService test && npm --prefix EvaluationService test",
+    "coverage": "node scripts/coverage.mjs",
+    "seed": "mongosh --quiet k6/seed.js",
+    "k6": "k6 run k6/load.js",
+    "bench": "node scripts/bench.mjs",
+    "profile": "node scripts/profile.mjs"
+  },
+  "devDependencies": {
+    "clinic": "^13.0.0"
+  }
+}

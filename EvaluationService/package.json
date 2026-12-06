@@ -4,7 +4,9 @@
   "main": "index.js",
   "scripts": {
     "start": "ts-node src/server.ts",
-    "dev": "nodemon src/server.ts"
+    "dev": "nodemon src/server.ts",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage --coverage.include=src --coverage.exclude=src/server.ts --coverage.reporter=text --coverage.reporter=lcov"
   },
   "keywords": [],
   "author": "",
@@ -26,8 +28,10 @@
     "@types/dockerode": "^3.3.47",
     "@types/express": "^5.0.1",
     "@types/node": "^22.14.0",
+    "@vitest/coverage-v8": "^4.1.11",
     "nodemon": "^3.1.9",
     "ts-node": "^10.9.2",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.11"
   }
 }

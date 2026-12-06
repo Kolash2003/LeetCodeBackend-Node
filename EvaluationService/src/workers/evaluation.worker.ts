@@ -8,7 +8,7 @@ import { runCode } from "../utils/containers/codeRunner.util";
 import axios from "axios";
 import { serverConfig } from "../config";
 
-function mapTestCasesWithResults(testcases: TestCases[], results: EvaluationResult[]) {
+export function mapTestCasesWithResults(testcases: TestCases[], results: EvaluationResult[]) {
     const output: string[] = [];
 
     if (results.length !== testcases.length) {
@@ -36,7 +36,7 @@ function mapTestCasesWithResults(testcases: TestCases[], results: EvaluationResu
  * Determines the final submission verdict from per-test-case results.
  * Priority: TLE > Error > WA > AC (all must be AC to be accepted)
  */
-function determineFinalVerdict(results: string[]): string {
+export function determineFinalVerdict(results: string[]): string {
     if (results.some(r => r === "TLE")) return "time_limit_exceeded";
     if (results.some(r => r === "Error")) return "wrong_answer";
     if (results.some(r => r === "WA")) return "wrong_answer";

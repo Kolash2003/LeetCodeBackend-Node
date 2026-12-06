@@ -1,5 +1,9 @@
 import { IProblem, Problem } from "../models/problem.model";
 
+// List queries use .lean(): hydrating full Mongoose docs was ~60% of CPU under load (k6/README.md).
+// Mirror problemSchema's toJSON so the response shape is unchanged.
+const toJSON = ({ _id, __v, ...rest }: any) => ({ ...rest, id: _id }) as IProblem;
+
 export interface IProblemRepository {
     createProblem(problem: Partial<IProblem>): Promise<IProblem>;
     getProblemById(id: string): Promise<IProblem | null>;
@@ -22,9 +26,11 @@ export class ProblemRepository implements IProblemRepository {
     }
 
     async getAllProblems(): Promise<{ problems: IProblem[], total: number }> {
-        const problems = await Problem.find().sort({ createdAt: -1 })
-        const total = await Problem.countDocuments();
-        return { problems, total }
+        const [problems, total] = await Promise.all([
+            Problem.find().sort({ createdAt: -1 }).lean(),
+            Problem.countDocuments(),
+        ]);
+        return { problems: problems.map(toJSON), total }
     }
 
     async updateProblem(id: string, updateData: Partial<IProblem>): Promise<IProblem | null> {
@@ -39,12 +45,13 @@ export class ProblemRepository implements IProblemRepository {
     }
 
     async findByDifficulty(difficulty: "easy" | "medium" | "hard"): Promise<IProblem[]> {
-        return await Problem.find({ difficulty }).sort({ createdAt: -1 });
+        return (await Problem.find({ difficulty }).sort({ createdAt: -1 }).lean()).map(toJSON);
     }
 
     async searchProblems(query: string): Promise<IProblem[]> {
-        const regex = new RegExp(query, "i");
-        return await Problem.find({ $or: [{ title: regex }, { description: regex }] }).sort({ createdAt: -1 });
+        // escape user input: raw regex => 500 on "(" and ReDoS on crafted patterns
+        const regex = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        return (await Problem.find({ $or: [{ title: regex }, { description: regex }] }).sort({ createdAt: -1 }).lean()).map(toJSON);
     }
 }
 
